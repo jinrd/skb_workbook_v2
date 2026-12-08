@@ -17,6 +17,7 @@
     "db:migrate:make": "kysely migrate:make",
     "db:codegen": "kysely-codegen --env-file .env.local --dialect postgres --exclude-pattern \"pgboss.*\" --out-file src/lib/db-types.ts",
     "staff:create": "tsx --env-file=.env.local --conditions=react-server scripts/create-staff.ts",
+    "staff:reset-password": "tsx --env-file=.env.local --conditions=react-server scripts/reset-staff-password.ts",
     "cleanup:attendance": "tsx --env-file=.env.local --conditions=react-server scripts/cleanup-attendance.ts",
     "cleanup:submissions": "tsx --env-file=.env.local --conditions=react-server scripts/cleanup-submissions.ts"
   },

@@ -288,3 +288,74 @@ export async function resetTeacherPassword(
       return true;
     });
 }
+
+/** 서버에서 비밀번호를 다시 정할 계정을 아이디로 찾습니다. 없으면 null */
+export async function findStaffByUsername(
+  username: string,
+): Promise<{ userId: string; name: string; role: StaffRole } | null> {
+  const user = await db()
+    .selectFrom("user")
+    .select(["id", "name", "role"])
+    // Better Auth username 플러그인은 아이디를 소문자로 저장합니다.
+    .where("username", "=", username.toLowerCase())
+    .executeTakeFirst();
+  return user ? { userId: user.id, name: user.name, role: toRole(user.role) } : null;
+}
+
+/**
+ * 서버 관리 스크립트(`pnpm staff:reset-password`)용: 관리자(원장)·강사 계정의 비밀번호를 다시 정합니다.
+ * 화면에서는 원장 계정의 비밀번호를 바꾸지 않으므로(2026-12-06 결정) 분실 복구는 이 스크립트로만 합니다.
+ * 한 트랜잭션에서 비밀번호 해시를 바꾸고, 그 계정의 로그인 세션을 모두 지우고, 감사 로그를 남깁니다.
+ * 바꾼 사람은 로그인한 계정이 아니라 "서버 관리"로 남깁니다(계정 id 없음). 비밀번호는 기록하지 않습니다.
+ * 결과: 바꿨으면 true, 없는 계정이면 false
+ */
+export async function resetStaffPasswordFromServer(
+  userId: string,
+  password: string,
+): Promise<boolean> {
+  const passwordHash = await hashPassword(password);
+
+  return db()
+    .transaction()
+    .execute(async (trx) => {
+      const user = await trx
+        .selectFrom("user")
+        .select(["id", "name", "username"])
+        .where("id", "=", userId)
+        .forUpdate()
+        .executeTakeFirst();
+      if (!user) return false;
+
+      const updated = await trx
+        .updateTable("account")
+        .set({ password: passwordHash, updatedAt: new Date() })
+        .where("userId", "=", userId)
+        .where("providerId", "=", "credential")
+        .returning("id")
+        .executeTakeFirst();
+      if (!updated) {
+        await trx
+          .insertInto("account")
+          .values({
+            accountId: userId,
+            providerId: "credential",
+            userId,
+            password: passwordHash,
+          })
+          .execute();
+      }
+
+      await trx.deleteFrom("session").where("userId", "=", userId).execute();
+
+      await writeAuditLog(trx, { userId: null, name: "서버 관리" }, {
+        action: "staff.password.reset",
+        classId: null,
+        details: {
+          teacherId: user.id,
+          teacherName: user.name,
+          ...(user.username ? { username: user.username } : {}),
+        },
+      });
+      return true;
+    });
+}

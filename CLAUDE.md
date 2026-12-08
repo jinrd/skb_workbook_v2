@@ -20,6 +20,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `pnpm lint`, `pnpm typecheck`, `pnpm test`(Vitest, 일부러 KST가 아닌 시간대에서 실행)
 - `pnpm db:up` / `pnpm db:down`: 로컬 개발·테스트 Postgres(127.0.0.1:5442, DB `skb_v2_dev`·`skb_v2_test`). 운영 DB와 무관합니다.
 - `pnpm db:migrate:make <이름>`, `pnpm db:migrate`, `pnpm db:codegen`: Kysely 마이그레이션 생성, 반영, 타입 생성. 로컬 DB에만 씁니다.
+- `pnpm staff:create <아이디> <이름> <admin|user>`: 계정 만들기. `pnpm staff:reset-password <아이디>`: 원장·강사 비밀번호 다시 정하기(서버 관리용, 운영 DB에서는 백업 뒤 사용자가 직접 실행).
 - 환경 변수 예시는 `env.example`에 있습니다(`.env.*`는 Claude가 읽거나 쓸 수 없게 막혀 있습니다). `cp env.example .env.local`로 씁니다.
 - Next.js 16.4 API는 학습 데이터와 다를 수 있습니다. 코드를 쓰기 전에 `node_modules/next/dist/docs/`를 확인합니다(`AGENTS.md`).
 

@@ -5,8 +5,11 @@ import { db } from "./db";
 import type { DB, JsonValue } from "./db-types";
 import { kstMonthRange } from "./time";
 
-/** 기록에 남길 "바꾼 사람". 강사·관리자 세션(StaffSession)을 그대로 넘겨도 됩니다. */
-export type AuditActor = { userId: string; name: string };
+/**
+ * 기록에 남길 "바꾼 사람". 강사·관리자 세션(StaffSession)을 그대로 넘겨도 됩니다.
+ * userId가 null이면 로그인한 계정이 아닌 사람의 작업입니다(서버 관리 스크립트: name "서버 관리").
+ */
+export type AuditActor = { userId: string | null; name: string };
 
 /** 한 칸의 바뀌기 전·후 값 */
 export type FieldChange = { from: unknown; to: unknown };
