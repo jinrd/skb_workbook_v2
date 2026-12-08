@@ -3,7 +3,10 @@
  *
  * 사용법(서버, tools 컨테이너):
  *   docker compose -f docker-compose.prod.yml run --rm -v /srv/apps/skb_workbook/.env:/v1.env:ro tools \
- *     pnpm exec tsx scripts/import-v1.ts [--apply] [--no-photos] [--v1-env /v1.env]
+ *     pnpm exec tsx scripts/import-v1.ts [--apply] [--no-photos] [--v1-env /v1.env] \
+ *       [--teacher-match <강사아이디>=<반 이름에 들어 있는 글자>]... [--default-teacher <강사아이디>]
+ * - 담당 반: v1은 모든 반이 관리자 소유라 강사 연결이 없습니다. 반 이름에 글자가 들어 있으면 그 강사(--teacher-match),
+ *   어느 쪽에도 안 맞으면 기본 강사(--default-teacher)를 담당으로 연결합니다. 관리자는 모든 반을 보므로 연결하지 않습니다.
  *
  * - 기본은 "미리보기"입니다. 실제와 같은 순서로 v2에 넣어 보고 마지막에 되돌립니다(ROLLBACK).
  *   그래서 제약 위반이나 충돌도 미리 드러나고, 아무것도 남지 않습니다.
@@ -186,6 +189,13 @@ async function main() {
   const apply = args.includes("--apply");
   const withPhotos = !args.includes("--no-photos");
   const v1EnvPath = args.includes("--v1-env") ? args[args.indexOf("--v1-env") + 1]! : "/v1.env";
+  const argValues = (name: string) => args.flatMap((a, i) => (a === name && args[i + 1] ? [args[i + 1]!] : []));
+  const defaultTeacherLogin = argValues("--default-teacher")[0];
+  const teacherMatches = argValues("--teacher-match").map((v) => {
+    const at = v.indexOf("=");
+    if (at < 1 || at === v.length - 1) throw new Error(`--teacher-match 형식이 잘못되었습니다: ${v} (강사아이디=글자)`);
+    return { login: v.slice(0, at), keyword: v.slice(at + 1) };
+  });
 
   const v2Url = process.env.DATABASE_URL;
   const v1Url = process.env.V1_DATABASE_URL;
@@ -225,9 +235,15 @@ async function main() {
     if (lastSubmission) report.notes.push(`가장 최근 제출(KST): ${lastSubmission.toLocaleString("sv-SE", { timeZone: "Asia/Seoul" })}`);
 
     // ---------- 변환 ----------
-    const importedTeachers = teachers.filter((t) => t.role === "TEACHER");
+    // 아이디가 v2 규칙(영문·숫자·_·. 3~30자)에 맞는 계정만 옮깁니다(관리자 포함). 안 맞는 계정은 v2에서 따로 만든 계정을 씁니다.
+    const loginOk = (id: string) => /^[a-zA-Z0-9_.]{3,30}$/.test(id);
+    const importedTeachers = teachers.filter((t) => loginOk(t.loginId));
     const teacherIds = new Set(importedTeachers.map((t) => t.id));
-    for (const t of teachers) if (t.role !== "TEACHER") skip(report, "관리자 계정(이전 안 함, v2 관리자 사용)", t.id);
+    for (const t of teachers) if (!loginOk(t.loginId)) skip(report, "계정: 아이디가 v2 규칙에 맞지 않아 이전 안 함", t.id);
+    const teacherByLogin = new Map(importedTeachers.filter((t) => t.role === "TEACHER").map((t) => [t.loginId, t]));
+    for (const login of [defaultTeacherLogin, ...teacherMatches.map((m) => m.login)]) {
+      if (login && !teacherByLogin.has(login)) throw new Error(`담당 반에 쓸 강사 아이디가 v1 강사(TEACHER) 목록에 없습니다: ${login}`);
+    }
 
     const classIds = new Set(classes.map((c) => c.id));
     const studentIds = new Set(students.map((s) => s.id));
@@ -245,7 +261,23 @@ async function main() {
         clamp(s?.maxFilesPerSub ?? 5, 1, 20), clamp(s?.maxFileSizeMB ?? 10, 1, 50),
       ];
     });
-    const classTeacherRows = classes.filter((c) => teacherIds.has(c.teacherId)).map((c) => [uuidFor(c.id), uuidFor(c.teacherId)]);
+    // 담당 강사: v1 소유자가 강사면 그대로, 관리자면 반 이름 규칙으로 정합니다(관리자는 연결하지 않음).
+    const ownerOf = new Map(teachers.map((t) => [t.id, t]));
+    const assignedCount = new Map<string, number>();
+    const classTeacherRows: unknown[][] = [];
+    for (const c of classes) {
+      const owner = ownerOf.get(c.teacherId);
+      let teacher = owner && owner.role === "TEACHER" && teacherIds.has(owner.id) ? owner : undefined;
+      if (!teacher) {
+        const match = teacherMatches.find((m) => c.name.includes(m.keyword));
+        const login = match?.login ?? defaultTeacherLogin;
+        teacher = login ? teacherByLogin.get(login) : undefined;
+      }
+      if (!teacher) { report.notes.push(`반 ${c.id}(${c.name}): 담당 강사 없음`); continue; }
+      classTeacherRows.push([uuidFor(c.id), uuidFor(teacher.id)]);
+      assignedCount.set(teacher.loginId, (assignedCount.get(teacher.loginId) ?? 0) + 1);
+      report.notes.push(`담당: ${c.name} → ${teacher.loginId}`);
+    }
 
     const scheduleRows = schedules.filter((s) => classIds.has(s.classId)).map((s) => [uuidFor(s.id), uuidFor(s.classId), s.dayOfWeek, minutesOf(s.startTime), minutesOf(s.endTime), s.createdAt]);
 
@@ -314,7 +346,7 @@ async function main() {
       if (clash.rows.length > 0) throw new Error(`v2에 이미 있는 강사 아이디와 겹칩니다(${clash.rows.length}건). 이전 전에 정리하세요.`);
 
       count("강사 계정", importedTeachers.length, await insertMany(v2, "user", ["id", "name", "email", "username", "role", "createdAt", "updatedAt"],
-        importedTeachers.map((t) => [uuidFor(t.id), t.name, `${t.loginId.toLowerCase()}@skb.local`, t.loginId, "user", t.createdAt, t.updatedAt])));
+        importedTeachers.map((t) => [uuidFor(t.id), t.name, `${t.loginId.toLowerCase()}@skb.local`, t.loginId, t.role === "ADMIN" ? "admin" : "user", t.createdAt, t.updatedAt])));
       await insertMany(v2, "account", ["id", "accountId", "providerId", "userId", "password", "createdAt", "updatedAt"],
         importedTeachers.map((t) => [`v1:${uuidFor(t.id)}`, uuidFor(t.id), "credential", uuidFor(t.id), t.passwordHash, t.createdAt, t.updatedAt]));
       count("반", classRows.length, await insertMany(v2, "classes", ["id", "name", "description", "joinToken", "archivedAt", "createdAt", "updatedAt", "preEntryMinutes", "gracePeriodMinutes", "maxFilesPerSubmission", "maxFileSizeMb"], classRows));
