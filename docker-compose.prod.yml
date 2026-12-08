@@ -1,6 +1,6 @@
-# 서버 위치(예정): /srv/apps/skb_academy/docker-compose.prod.yml  (v2 저장소 루트에도 같은 파일을 둔다)
+# 서버 위치(예정): /srv/apps/skb_academy/skb_workbook/docker-compose.prod.yml  (v2 저장소 루트에도 같은 파일을 둔다)
 # 초안 2026-12-08 — 아직 서버에 반영 전. 값은 같은 폴더의 .env 에서 읽는다 (prod.env.example 참고).
-name: skb-academy
+name: skb-academy-workbook
 
 x-app-env: &app-env
   NODE_ENV: production
@@ -16,8 +16,8 @@ x-nas-volumes: &nas-volumes
   - /mnt/nas/prod/skb-backups:/data/backups
 
 services:
-  skb-academy:
-    image: skb-academy:prod
+  skb-academy-workbook:
+    image: skb-academy-workbook:prod
     build:
       context: .
       target: runner
@@ -46,7 +46,7 @@ services:
   # 예) docker compose -f docker-compose.prod.yml run --rm tools pnpm exec kysely migrate:latest
   tools:
     profiles: ["tools"]
-    image: skb-academy-tools:prod
+    image: skb-academy-workbook-tools:prod
     build:
       context: .
       target: tools
