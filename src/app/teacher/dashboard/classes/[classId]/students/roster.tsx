@@ -233,7 +233,7 @@ function PinInput({
       pattern={`\\d{${PIN_LENGTH}}`}
       aria-invalid={errors ? true : undefined}
       aria-describedby={describedBy(errorId, !!errors, helpId)}
-      className={`${inputClass} tracking-[0.3em] md:w-32`}
+      className={`${inputClass} tracking-[0.3em] md:w-24`}
     />
   );
 }
@@ -273,7 +273,7 @@ export function AddStudentCard({
     <FormCard
       id="add-student"
       title="학생 추가"
-      description="학생은 반 QR로 들어와 이름과 PIN으로 본인을 확인합니다. 같은 반에 같은 이름은 둘 수 없습니다."
+      description="학생은 반 QR로 들어와 이름과 PIN을 입력합니다."
     >
       <ResetOnLeave>
         <NewStudentForm classId={classId} />
@@ -302,18 +302,16 @@ function NewStudentForm({ classId }: { classId: string }) {
   const pinErrors = state.fieldErrors.pin;
 
   return (
-    <form ref={formRef} action={formAction} className="flex flex-col gap-4">
-      <p className="text-sm font-medium">새 학생</p>
-      <div className="flex flex-col gap-4 md:flex-row md:items-start">
-        <div className="flex flex-1 flex-col gap-1.5">
-          <div className="flex items-baseline justify-between gap-2">
-            <label htmlFor="student-name" className="text-sm font-medium">
-              이름
-            </label>
-            <span id="student-name-help" className="field-help">
-              {STUDENT_NAME_MAX}자까지
-            </span>
-          </div>
+    <form ref={formRef} action={formAction} className="flex flex-col gap-3">
+      {/* 모바일: 이름 + PIN(4자리 폭) 한 줄, 등록 버튼은 아래 전체 폭. PC: 한 줄. 길이 안내는 화면 읽기 프로그램에만 읽힙니다. */}
+      <div className="grid grid-cols-[1fr_6rem] gap-x-3 gap-y-4 md:flex md:items-start md:gap-4">
+        <div className="flex min-w-0 flex-col gap-1.5 md:w-60 md:flex-none">
+          <label htmlFor="student-name" className="text-sm font-medium">
+            이름
+          </label>
+          <span id="student-name-help" className="sr-only">
+            {STUDENT_NAME_MAX}자까지
+          </span>
           <input
             id="student-name"
             name="name"
@@ -329,14 +327,12 @@ function NewStudentForm({ classId }: { classId: string }) {
           <FieldError id="student-name-error" messages={nameErrors} />
         </div>
         <div className="flex flex-col gap-1.5">
-          <div className="flex items-baseline justify-between gap-2">
-            <label htmlFor="student-pin" className="text-sm font-medium">
-              PIN
-            </label>
-            <span id="student-pin-help" className="field-help">
-              숫자 {PIN_LENGTH}자리
-            </span>
-          </div>
+          <label htmlFor="student-pin" className="text-sm font-medium">
+            PIN
+          </label>
+          <span id="student-pin-help" className="sr-only">
+            숫자 {PIN_LENGTH}자리
+          </span>
           {/* 실패해도 PIN은 다시 채우지 않습니다. */}
           <PinInput
             id="student-pin"
@@ -346,7 +342,7 @@ function NewStudentForm({ classId }: { classId: string }) {
           />
           <FieldError id="student-pin-error" messages={pinErrors} />
         </div>
-        <button type="submit" disabled={pending} className="btn-primary md:mt-[26px]">
+        <button type="submit" disabled={pending} className="btn-primary col-span-2 md:col-auto md:mt-[26px]">
           <UserPlus aria-hidden className="size-4" />
           {pending ? "등록 중…" : "등록"}
         </button>

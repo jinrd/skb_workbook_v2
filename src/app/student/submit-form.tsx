@@ -138,75 +138,82 @@ function Form({ tasks, maxFiles, maxFileSizeMb }: { tasks: Task[]; maxFiles: num
 
   return (
     <form ref={formRef} onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
-      <fieldset className="flex flex-col gap-2" aria-describedby={describedBy("task-error", !!errors.taskId)}>
-        <legend className="mb-2 text-sm font-medium">연습한 과제</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {tasks.map((task, i) => (
-            <label
-              key={task.id}
-              className="flex min-h-11 items-center rounded-lg border border-border-strong bg-card px-3 text-base has-checked:border-primary has-checked:bg-secondary has-checked:font-semibold has-focus-visible:ring-2 has-focus-visible:ring-primary"
-            >
-              <input
-                type="radio"
-                name="taskId"
-                value={task.id}
-                defaultChecked={tasks.length === 1}
-                onChange={() => clearError("taskId")}
-                aria-invalid={i === 0 && errors.taskId ? true : undefined}
-                className="sr-only"
-              />
-              <span className="break-words">{task.name}</span>
-            </label>
+      {/* 과제가 늘어도 높이가 그대로이도록 선택창으로 합니다. 비워 두고 제출하면 서버가 "과제를 고르세요"로 알립니다. */}
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="task-select" className="text-sm font-medium">
+          연습한 과제
+        </label>
+        <select
+          id="task-select"
+          name="taskId"
+          defaultValue={tasks.length === 1 ? tasks[0]!.id : ""}
+          onChange={() => clearError("taskId")}
+          aria-invalid={errors.taskId ? true : undefined}
+          aria-describedby={describedBy("task-error", !!errors.taskId)}
+          className="field-input"
+        >
+          <option value="">과제를 고르세요</option>
+          {tasks.map((task) => (
+            <option key={task.id} value={task.id}>
+              {task.name}
+            </option>
           ))}
-        </div>
+        </select>
         <FieldError id="task-error" messages={errors.taskId} />
-      </fieldset>
+      </div>
 
       <fieldset className="flex flex-col gap-2" aria-describedby={describedBy("duration-error", !!errors.duration)}>
         <legend className="mb-2 text-sm font-medium">완성 시간</legend>
-        <div className="flex items-center gap-2">
-          <input
-            name="hours"
-            inputMode="numeric"
-            aria-label="시간"
-            maxLength={2}
-            value={hours}
-            onChange={(e) => {
-              setHours(e.target.value.replace(/\D/g, ""));
-              clearError("duration");
-            }}
-            aria-invalid={errors.duration ? true : undefined}
-            className="field-input field-number min-w-0"
-          />
-          <span className="shrink-0 text-sm whitespace-nowrap">시간</span>
-          <input
-            name="minutes"
-            inputMode="numeric"
-            aria-label="분"
-            maxLength={2}
-            value={minutes}
-            onChange={(e) => {
-              setMinutes(e.target.value.replace(/\D/g, ""));
-              clearError("duration");
-            }}
-            aria-invalid={errors.duration ? true : undefined}
-            className="field-input field-number min-w-0"
-          />
-          <span className="shrink-0 text-sm whitespace-nowrap">분</span>
-          <input
-            name="seconds"
-            inputMode="numeric"
-            aria-label="초"
-            maxLength={2}
-            value={seconds}
-            onChange={(e) => {
-              setSeconds(e.target.value.replace(/\D/g, ""));
-              clearError("duration");
-            }}
-            aria-invalid={errors.duration ? true : undefined}
-            className="field-input field-number min-w-0"
-          />
-          <span className="shrink-0 text-sm whitespace-nowrap">초</span>
+        {/* 시간·분·초 세 칸을 같은 폭으로, 단위는 칸 위 라벨로 */}
+        <div className="grid grid-cols-3 gap-3">
+          <label className="field-label">
+            시간
+            <input
+              name="hours"
+              inputMode="numeric"
+              maxLength={2}
+              placeholder="0"
+              value={hours}
+              onChange={(e) => {
+                setHours(e.target.value.replace(/\D/g, ""));
+                clearError("duration");
+              }}
+              aria-invalid={errors.duration ? true : undefined}
+              className="field-input min-w-0 text-center"
+            />
+          </label>
+          <label className="field-label">
+            분
+            <input
+              name="minutes"
+              inputMode="numeric"
+              maxLength={2}
+              placeholder="0"
+              value={minutes}
+              onChange={(e) => {
+                setMinutes(e.target.value.replace(/\D/g, ""));
+                clearError("duration");
+              }}
+              aria-invalid={errors.duration ? true : undefined}
+              className="field-input min-w-0 text-center"
+            />
+          </label>
+          <label className="field-label">
+            초
+            <input
+              name="seconds"
+              inputMode="numeric"
+              maxLength={2}
+              placeholder="0"
+              value={seconds}
+              onChange={(e) => {
+                setSeconds(e.target.value.replace(/\D/g, ""));
+                clearError("duration");
+              }}
+              aria-invalid={errors.duration ? true : undefined}
+              className="field-input min-w-0 text-center"
+            />
+          </label>
         </div>
         <p className="field-help">과제를 한 번 끝내는 데 걸린 시간을 적어 주세요. {MAX_HOURS}시간까지 입력할 수 있습니다.</p>
         <FieldError id="duration-error" messages={errors.duration} />

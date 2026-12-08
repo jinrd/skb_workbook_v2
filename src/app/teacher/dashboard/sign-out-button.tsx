@@ -4,7 +4,7 @@ import { authClient } from "@/lib/auth-client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-export function SignOutButton() {
+export function SignOutButton({ variant = "secondary" }: { variant?: "secondary" | "text" }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
 
@@ -27,7 +27,11 @@ export function SignOutButton() {
       type="button"
       onClick={handleClick}
       disabled={pending}
-      className="btn-secondary"
+      className={
+        variant === "text"
+          ? "inline-flex min-h-11 items-center px-2 text-sm font-medium text-muted transition-colors hover:text-foreground disabled:opacity-50"
+          : "btn-secondary"
+      }
     >
       {pending ? "로그아웃 중..." : "로그아웃"}
     </button>

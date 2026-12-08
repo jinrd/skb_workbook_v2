@@ -33,7 +33,9 @@ export function MySubmissions({
               <span className="text-base font-medium break-words">{s.taskName}</span>
               <span className="text-sm text-secondary-foreground tabular-nums">
                 완성 {formatDuration(s.durationSeconds)}
-                {s.photoIds.length > 0 && ` · 사진 ${s.photoIds.length}장`} · {formatKstTime(s.submittedAt)} 제출
+                {s.photoIds.length > 0 && ` · 사진 ${s.photoIds.length}장`}
+                {" · "}
+                <span className="whitespace-nowrap">{formatKstTime(s.submittedAt)} 제출</span>
               </span>
             </div>
             {!readOnly && (

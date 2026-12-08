@@ -13,9 +13,9 @@ export function AllClassesExport({ now }: { now: Date }) {
       <h2 id="all-export-title" className="text-base font-semibold">
         전체 반 월간 Excel
       </h2>
-      <form action="/api/exports/submissions" method="get" className="flex flex-wrap items-end gap-2">
+      <form action="/api/exports/submissions" method="get" className="grid grid-cols-2 items-end gap-3 md:flex">
         <input type="hidden" name="scope" value="all" />
-        <label className="field-label min-w-44 flex-1">
+        <label className="field-label col-span-2 min-w-0 md:col-auto md:min-w-44 md:flex-1">
           달
           <select name="month" defaultValue={months[0]!.key} className="field-input">
             {months.map((m) => (

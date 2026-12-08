@@ -26,7 +26,8 @@ export function RangePicker({
   const shift = (days: number) => href(addDays(range.from, days), addDays(range.to, days));
 
   return (
-    <section aria-label="기간" className="flex flex-col gap-3">
+    <section aria-label="기간" className="flex flex-col gap-6">
+      <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <Link href={shift(-range.days)} aria-label="이전 기간" className="btn-secondary size-11 shrink-0 px-0">
           <ChevronLeft aria-hidden className="size-4" />
@@ -50,16 +51,17 @@ export function RangePicker({
           </Link>
         ))}
       </div>
-      <form action={base} className="flex flex-wrap items-end gap-2">
-        <label className="field-label min-w-36 flex-1">
+      </div>
+      <form action={base} className="grid grid-cols-2 items-end gap-3 md:flex">
+        <label className="field-label min-w-0 md:min-w-36 md:flex-1">
           시작일
           <input type="date" name="from" defaultValue={range.from} required className="field-input" />
         </label>
-        <label className="field-label min-w-36 flex-1">
+        <label className="field-label min-w-0 md:min-w-36 md:flex-1">
           끝 날
           <input type="date" name="to" defaultValue={range.to} required className="field-input" />
         </label>
-        <button type="submit" className="btn-primary">
+        <button type="submit" className="btn-primary col-span-2 md:col-auto">
           보기
         </button>
       </form>

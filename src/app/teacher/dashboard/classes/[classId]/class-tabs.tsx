@@ -34,7 +34,7 @@ export function ClassTabs({ classId }: { classId: string }) {
   ] as const;
 
   return (
-    <nav aria-label="반 메뉴" className="-mb-2 flex gap-1 border-b">
+    <nav aria-label="반 메뉴" className="-mb-2 flex gap-2 overflow-x-auto border-b [scrollbar-width:none]">
       {tabs.map((tab) => {
         const current = tab.match(pathname);
         return (
@@ -43,7 +43,7 @@ export function ClassTabs({ classId }: { classId: string }) {
             // 동적 반 주소라 typedRoutes가 문자열을 좁히지 못해 Route로 알려 줍니다.
             href={tab.href as Route}
             aria-current={current ? "page" : undefined}
-            className={`-mb-px inline-flex min-h-11 items-center border-b-2 px-3 text-sm font-medium transition-colors ${
+            className={`-mb-px inline-flex min-h-11 shrink-0 items-center border-b-2 px-3 text-sm font-medium transition-colors ${
               current
                 ? "border-primary text-primary"
                 : "border-transparent text-secondary-foreground hover:text-foreground"

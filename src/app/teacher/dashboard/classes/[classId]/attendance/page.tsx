@@ -98,6 +98,7 @@ async function AttendanceContent({
         classId={classId}
         defaultMonth={range.from.slice(0, 7)}
         now={now}
+        className="order-last md:order-none"
         help="그 달의 학생별 요약(출석 횟수, 직접·자동 퇴실, 평균 머문 시간)과 출석 기록이 시트로 나뉘어 들어갑니다."
       />
 

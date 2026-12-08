@@ -59,7 +59,8 @@ function StudentRow({ row, yTicks }: { row: ClassTrendRow; yTicks: number[] }) {
         </p>
       </div>
 
-      <div aria-hidden className="relative h-16 flex-1 md:h-14">
+      {/* flex-1은 가로 배치(md 이상)에서만: 모바일은 세로 배치라 flex-1이면 높이가 0으로 접힙니다. */}
+      <div aria-hidden className="relative h-16 md:h-14 md:flex-1">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
           {yTicks.map((seconds) => (
             <line

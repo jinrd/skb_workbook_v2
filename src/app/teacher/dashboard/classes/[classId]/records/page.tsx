@@ -73,6 +73,7 @@ async function RecordsContent({
         classId={classId}
         defaultMonth={range.from.slice(0, 7)}
         now={now}
+        className="order-last md:order-none"
         help="그 달의 요약, 학생·과제별 완성 시간, 제출 기록이 시트로 나뉘어 들어갑니다."
       />
 

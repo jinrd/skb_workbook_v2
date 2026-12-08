@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useFormStatus } from "react-dom";
-import { ChevronDown, ChevronUp, EyeOff, Pencil, Plus, RotateCcw } from "lucide-react";
+import { ChevronDown, ChevronUp, EyeOff, MoreHorizontal, Pencil, Plus, RotateCcw } from "lucide-react";
 import type { PracticeTask } from "@/lib/practice-tasks";
 import { TASK_NAME_MAX } from "@/lib/task-schemas";
 import { formatKstDate } from "@/lib/time";
@@ -40,48 +40,68 @@ export function ActiveTaskList({
   editable: boolean;
 }) {
   const [renamingId, setRenamingId] = useState<string | null>(null);
+  // 모바일에서 [⋯]로 펼친 줄. PC는 항상 펼쳐 보입니다.
+  const [openId, setOpenId] = useState<string | null>(null);
 
   return (
     <ol className="panel divide-y">
       {tasks.map((task, index) => (
         <li key={task.id} className="flex flex-col gap-3 px-4 py-3 md:px-6">
-          <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2">
+          <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-3">
             <span className="w-6 shrink-0 text-sm text-muted tabular-nums" aria-hidden>
               {index + 1}
             </span>
             <span className="min-w-0 flex-1 text-base font-medium break-words">{task.name}</span>
             {editable && (
-              <div className="flex w-full justify-end gap-2 md:w-auto">
-                <MoveButton
-                  classId={classId}
-                  task={task}
-                  direction="up"
-                  disabled={index === 0}
-                />
-                <MoveButton
-                  classId={classId}
-                  task={task}
-                  direction="down"
-                  disabled={index === tasks.length - 1}
-                />
-                <button
-                  type="button"
-                  aria-expanded={renamingId === task.id}
-                  onClick={() => setRenamingId(renamingId === task.id ? null : task.id)}
-                  className="btn-secondary whitespace-nowrap"
-                >
-                  <Pencil aria-hidden className="size-4" />
-                  이름 고치기
-                </button>
-                <form action={hideTaskAction.bind(null, classId, task.id)}>
-                  <SubmitButton
-                    className="btn-secondary whitespace-nowrap"
-                    icon={<EyeOff aria-hidden className="size-4" />}
-                    label="숨기기"
-                    pendingLabel="숨기는 중…"
+              <>
+                {/* 모바일: 이름 줄에 ↑↓와 [⋯], 두 작업 버튼은 [⋯]를 누르면 아래에 같은 폭 2열로 펼침. PC: 전부 한 줄 */}
+                <div className="flex shrink-0 gap-2 md:order-2">
+                  <MoveButton
+                    classId={classId}
+                    task={task}
+                    direction="up"
+                    disabled={index === 0}
                   />
-                </form>
-              </div>
+                  <MoveButton
+                    classId={classId}
+                    task={task}
+                    direction="down"
+                    disabled={index === tasks.length - 1}
+                  />
+                  <button
+                    type="button"
+                    aria-label={`${task.name} 작업 더보기`}
+                    aria-expanded={openId === task.id}
+                    aria-controls={`task-actions-${task.id}`}
+                    onClick={() => setOpenId(openId === task.id ? null : task.id)}
+                    className={`${ICON_BUTTON} md:hidden`}
+                  >
+                    <MoreHorizontal aria-hidden className="size-5" />
+                  </button>
+                </div>
+                <div
+                  id={`task-actions-${task.id}`}
+                  className={`${openId === task.id ? "grid" : "hidden"} w-full grid-cols-2 gap-2 md:order-3 md:flex md:w-auto`}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={renamingId === task.id}
+                    onClick={() => setRenamingId(renamingId === task.id ? null : task.id)}
+                    className="btn-secondary w-full whitespace-nowrap md:w-auto"
+                  >
+                    <Pencil aria-hidden className="size-4" />
+                    이름 고치기
+                  </button>
+                  <form action={hideTaskAction.bind(null, classId, task.id)}>
+                    <SubmitButton
+                      className="btn-secondary w-full whitespace-nowrap md:w-auto"
+                      icon={<EyeOff aria-hidden className="size-4" />}
+                      label="숨기기"
+                      pendingLabel="숨기는 중…"
+                    />
+                  </form>
+                </div>
+              </>
             )}
           </div>
           {renamingId === task.id && (
@@ -313,7 +333,7 @@ function AddTaskForm({ classId }: { classId: string }) {
           {TASK_NAME_MAX}자까지
         </span>
       </div>
-      <div className="flex flex-col gap-2 md:flex-row">
+      <div className="flex flex-col gap-4 md:flex-row md:gap-2">
         <input
           ref={inputRef}
           id="new-task-name"

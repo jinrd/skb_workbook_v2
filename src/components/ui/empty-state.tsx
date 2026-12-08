@@ -14,7 +14,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-start gap-4 rounded-xl border border-dashed border-border-strong px-6 py-8">
+    <div className="flex flex-col items-start gap-4 rounded-xl border border-dashed border-border-strong px-4 py-6 md:px-6 md:py-8">
       <div className="flex flex-col gap-1">
         <p className="text-base font-semibold">{title}</p>
         {description && <p className="text-sm text-muted">{description}</p>}

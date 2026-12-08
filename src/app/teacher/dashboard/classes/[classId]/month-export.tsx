@@ -11,6 +11,7 @@ export function MonthExport({
   defaultMonth,
   now,
   help,
+  className = "",
 }: {
   action: "/api/exports/submissions" | "/api/exports/attendance";
   classId: string;
@@ -18,9 +19,11 @@ export function MonthExport({
   defaultMonth: string;
   now: Date;
   help: string;
+  /** 부모가 flex 세로 배치일 때 순서를 바꾸는 데 씁니다. */
+  className?: string;
 }) {
   return (
-    <section aria-labelledby="export-title" className="panel flex flex-col gap-3 p-4">
+    <section aria-labelledby="export-title" className={`panel flex flex-col gap-3 p-4 ${className}`}>
       <h2 id="export-title" className="text-base font-semibold">
         월간 Excel
       </h2>

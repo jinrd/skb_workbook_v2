@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { LogOut } from "lucide-react";
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
@@ -8,6 +7,7 @@ import { getSubmitOptions, listMyPastSubmissions, listMySubmissions } from "@/li
 import { getStudentSession } from "@/lib/student-session";
 import { formatKstTime } from "@/lib/time";
 import { exitAction } from "./actions";
+import { ExitControl } from "./exit-control";
 import { MySubmissions, PastSubmissions } from "./my-submissions";
 import { StudentTabs } from "./student-tabs";
 import { SubmitForm } from "./submit-form";
@@ -41,7 +41,7 @@ async function StudentContent({
   const session = await getStudentSession();
   if (!session && (await searchParams).exited === "1") {
     return (
-      <div className="panel flex flex-col gap-2 p-6 sm:p-8">
+      <div className="panel flex flex-col gap-2 p-4 sm:p-8">
         <h1 className="text-xl font-semibold">퇴실했습니다</h1>
         <p className="text-sm text-secondary-foreground">
           수고했습니다. 잘못 눌렀다면 수업 시간 안에 반 QR로 다시 입장하면 됩니다.
@@ -51,7 +51,7 @@ async function StudentContent({
   }
   if (!session) {
     return (
-      <div className="panel flex flex-col gap-2 p-6 sm:p-8">
+      <div className="panel flex flex-col gap-2 p-4 sm:p-8">
         <h1 className="text-xl font-semibold">입장한 수업이 없습니다</h1>
         <p className="text-sm text-secondary-foreground">
           수업 시간에 반 QR을 찍고 이름과 PIN으로 입장하세요. 퇴실하지 않으면 제출 마감에 자동으로 퇴실합니다.
@@ -68,11 +68,14 @@ async function StudentContent({
   ]);
 
   return (
-    <div className="panel flex flex-col gap-6 p-6 sm:p-8">
-      <div className="flex flex-col gap-1">
-        <p className="text-sm text-muted">{session.className}</p>
+    <div className="panel flex flex-col gap-6 p-4 sm:p-8">
+      <ExitControl
+        action={exitAction}
+        classLabel={session.className}
+        expiresAtLabel={formatKstTime(session.expiresAt)}
+      >
         <h1 className="text-2xl font-semibold tracking-tight">{session.studentName}님, 입장했습니다</h1>
-      </div>
+      </ExitControl>
 
       <dl className="flex flex-col gap-2 text-sm">
         <div className="flex justify-between gap-4">
@@ -117,24 +120,13 @@ async function StudentContent({
           </>
         }
       />
-
-      <form action={exitAction} className="border-t pt-4">
-        <button type="submit" className="btn-secondary w-full">
-          <LogOut aria-hidden className="size-4" />
-          퇴실하기
-        </button>
-        <p className="field-help mt-2">
-          퇴실하면 이번 수업에 더 제출할 수 없습니다. 누르지 않으면 제출 마감({formatKstTime(session.expiresAt)})에
-          자동으로 퇴실합니다.
-        </p>
-      </form>
     </div>
   );
 }
 
 function StudentSkeleton() {
   return (
-    <LoadingRegion className="panel flex flex-col gap-6 p-6 sm:p-8">
+    <LoadingRegion className="panel flex flex-col gap-6 p-4 sm:p-8">
       <div className="flex flex-col gap-2">
         <Skeleton className="h-5 w-24" />
         <Skeleton className="h-8 w-56" />
