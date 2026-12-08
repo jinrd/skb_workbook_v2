@@ -18,6 +18,13 @@ const nextConfig: NextConfig = {
         destination: "/teacher/dashboard",
         permanent: false,
       },
+      // v1에서 보호자에게 나눠 준 링크는 /parent/<토큰>입니다. v2 주소는 /guardian/<토큰>이고 토큰 해시는 그대로 옮겼으므로,
+      // 이미 나간 링크가 계속 열리도록 보냅니다. 영구(308)로 하면 브라우저가 기억하니 확정 전까지는 임시(307)입니다.
+      {
+        source: "/parent/:token",
+        destination: "/guardian/:token",
+        permanent: false,
+      },
     ];
   },
   experimental: {
