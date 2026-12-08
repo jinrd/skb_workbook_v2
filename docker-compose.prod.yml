@@ -50,7 +50,10 @@ services:
     build:
       context: .
       target: tools
-    environment: *app-env
+    environment:
+      <<: *app-env
+      # v1 → v2 이전 스크립트(scripts/import-v1.ts)용. v1 DB를 읽기만 하는 전용 계정이며, 이전이 끝나면 계정을 지운다.
+      V1_DATABASE_URL: postgres://skb_v1_reader:${SKB_V1_READER_PASSWORD:-unset}@prod-postgres:5432/skb_workbook
     volumes: *nas-volumes
     networks:
       - caddy_proxy
