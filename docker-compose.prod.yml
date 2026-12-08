@@ -1,0 +1,60 @@
+# 서버 위치(예정): /srv/apps/skb_academy/docker-compose.prod.yml  (v2 저장소 루트에도 같은 파일을 둔다)
+# 초안 2026-12-08 — 아직 서버에 반영 전. 값은 같은 폴더의 .env 에서 읽는다 (prod.env.example 참고).
+name: skb-academy
+
+x-app-env: &app-env
+  NODE_ENV: production
+  DATABASE_URL: postgres://skb_academy_app:${SKB_ACADEMY_DB_PASSWORD:?SKB_ACADEMY_DB_PASSWORD is required}@prod-postgres:5432/skb_academy
+  BETTER_AUTH_SECRET: ${SKB_ACADEMY_AUTH_SECRET:?SKB_ACADEMY_AUTH_SECRET is required}
+  BETTER_AUTH_URL: ${SKB_ACADEMY_URL:?SKB_ACADEMY_URL is required}
+  ATTACHMENT_DIR: /data/attachments
+  BACKUP_DIR: /data/backups
+  LOG_LEVEL: ${SKB_ACADEMY_LOG_LEVEL:-info}
+
+x-nas-volumes: &nas-volumes
+  - /mnt/nas/prod/skb-attachments:/data/attachments
+  - /mnt/nas/prod/skb-backups:/data/backups
+
+services:
+  skb-academy:
+    image: skb-academy:prod
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    # NAS(cifs) 마운트가 uid/gid 1000 소유(fstab uid=1000,gid=1000, dir_mode=0775)라서
+    # 컨테이너도 1000으로 실행해야 사진·백업을 쓸 수 있다. (node:alpine의 node 유저 = 1000)
+    user: "1000:1000"
+    environment: *app-env
+    volumes: *nas-volumes
+    networks:
+      - caddy_proxy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3000/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+    stop_grace_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # 관리 명령용(마이그레이션, 계정 만들기, 정리 작업). 평소에는 뜨지 않고, 백업 후 손으로 실행한다.
+  # 예) docker compose -f docker-compose.prod.yml run --rm tools pnpm exec kysely migrate:latest
+  tools:
+    profiles: ["tools"]
+    image: skb-academy-tools:prod
+    build:
+      context: .
+      target: tools
+    environment: *app-env
+    volumes: *nas-volumes
+    networks:
+      - caddy_proxy
+
+networks:
+  caddy_proxy:
+    external: true

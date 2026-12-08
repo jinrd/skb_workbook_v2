@@ -1,0 +1,150 @@
+@import "tailwindcss";
+
+/*
+ * 색 분위기: 짙은 청록 주색 + 따뜻한 회색 중립색 (2026-12-05 결정, design-guide.md 5장)
+ * 글자 대비는 흰색·바탕 위에서 모두 4.5:1 이상입니다.
+ */
+:root {
+  --background: #f7f6f4;
+  --foreground: #1c1917;
+  --card: #ffffff;
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-foreground: #ffffff;
+  /* 현재 위치(메뉴) 같은 옅은 주색 바탕 */
+  --primary-soft: #e6f2f0;
+  /* hover·스켈레톤 같은 한 단계 진한 중립 바탕 */
+  --secondary: #f0eeeb;
+  --secondary-foreground: #44403c;
+  --muted: #6b645e;
+  --border: #e7e5e4;
+  /* 입력칸 테두리는 조금 더 진하게 */
+  --border-strong: #d6d3d1;
+  --danger: #b91c1c;
+  --danger-soft: #fdf2f2;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  /* Pretendard는 루트 layout.tsx에서 불러옵니다. 못 받으면 시스템 한글 글꼴 */
+  --font-sans: "Pretendard Variable", -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", Roboto, "Noto Sans KR",
+    sans-serif;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  /*
+   * 포커스나 스크롤로 칸을 보여 줄 때 고정된 영역에 가려지지 않게 비워 둘 여백.
+   * 모바일: 위 헤더(56px), 아래 하단 탭(56px) + 폼 저장 줄(약 70px). PC는 고정 영역이 없음
+   */
+  html {
+    scroll-padding-top: 4.5rem;
+    scroll-padding-bottom: 9rem;
+  }
+
+  @media (min-width: 48rem) {
+    html {
+      scroll-padding-top: 2rem;
+      scroll-padding-bottom: 2rem;
+    }
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    text-rendering: optimizeLegibility;
+    /* 한국어가 단어 중간에서 줄바꿈되지 않게 */
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  /* 포커스 표시가 항상 보이도록 */
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* 버튼: 컨트롤 높이 44px 이상, 모서리 8px. 한 화면에 주요 버튼은 하나 */
+  .btn-primary {
+    @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary-hover disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-border-strong bg-card px-4 text-sm font-semibold text-secondary-foreground transition-colors hover:bg-secondary disabled:opacity-50;
+  }
+
+  /* 상위 화면으로 돌아가는 링크 */
+  .link-back {
+    @apply -ml-1 inline-flex min-h-11 items-center gap-1 self-start pr-2 text-sm font-medium text-muted transition-colors hover:text-foreground;
+  }
+
+  /* 폼: 라벨 위, 입력 아래 한 열 */
+  .field-label {
+    @apply flex flex-col gap-1.5 text-sm font-medium text-secondary-foreground;
+  }
+
+  .field-input {
+    @apply min-h-11 w-full rounded-lg border border-border-strong bg-card px-3 text-base font-normal text-foreground tabular-nums aria-invalid:border-danger;
+  }
+
+  /* 짧은 숫자 칸(분, 장, MB). 3자리가 들어가는 너비(모바일 80px, PC 96px)로 고정하고 위아래 화살표는 숨깁니다. */
+  .field-number {
+    @apply w-20 shrink-0 md:w-24 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none;
+  }
+
+  .field-help {
+    @apply text-xs font-normal text-muted;
+  }
+
+  .field-error {
+    @apply text-sm font-normal text-danger;
+  }
+
+  /* 컨테이너: 하나의 대상(반 하나, 목록 하나)에만. 모서리 12px, 구분은 테두리 하나 */
+  .panel {
+    @apply rounded-xl border bg-card;
+  }
+
+  /* 로딩 중 자리 표시 */
+  .skeleton {
+    @apply animate-pulse rounded-md bg-secondary;
+  }
+}

@@ -1,0 +1,5 @@
+allowBuilds:
+  sharp: false
+  unrs-resolver: false
+  # esbuild는 플랫폼별 바이너리 패키지로 동작해 설치 후 스크립트가 필요 없습니다. 정하지 않으면 Docker 빌드의 pnpm install이 실패합니다(2026-12-08).
+  esbuild: false

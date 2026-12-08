@@ -1,0 +1,26 @@
+# 로컬 개발·테스트 전용 Postgres. 운영 DB와 무관합니다.
+# 실행: pnpm db:up   중지: pnpm db:down
+# 이 PC의 다른 Postgres(5432)와 겹치지 않게 5442 포트를 씁니다.
+name: skb-workbook-v2-local
+
+services:
+  postgres:
+    # 운영 DB와 같은 메이저 버전을 씁니다(운영 버전 확인 후 맞춥니다).
+    image: postgres:15-alpine
+    container_name: skb_v2_local_postgres
+    environment:
+      POSTGRES_USER: skb
+      POSTGRES_PASSWORD: skb_local_only
+      POSTGRES_DB: skb_v2_dev
+    ports:
+      - "127.0.0.1:5442:5432"
+    volumes:
+      - skb_v2_local_pg:/var/lib/postgresql/data
+      - ./scripts/db/init-local.sql:/docker-entrypoint-initdb.d/init-local.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U skb -d skb_v2_dev"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+volumes:
+  skb_v2_local_pg:

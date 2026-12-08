@@ -1,0 +1,16 @@
+# 빌드 컨텍스트(docker build에 보내는 폴더)에서 뺄 것. 작을수록 빠르고, 비밀·개발 데이터가 이미지에 들어가지 않습니다.
+node_modules
+.next
+.git
+.claude
+.env*
+coverage
+*.log
+# 개발용 사진·백업 파일(운영 데이터는 NAS 마운트로만 연결합니다)
+.data
+# Playwright 캡처, 에디터·OS 설정, 문서
+.playwright-mcp
+.vscode
+.DS_Store
+plans
+*.tsbuildinfo
